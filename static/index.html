@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b2d">
+<title>KP ASTROLOGY AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+  /* ---- Colors: change them here ---- */
+  :root{
+    --bg:#101b2d; --panel:#17263d; --line:#2c4160;
+    --text:#eae6db; --muted:#9fb0c8; --brass:#e0b04a; --brass-dark:#4a3a12;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Noto Sans Devanagari',system-ui,sans-serif;line-height:1.55;
+    padding-bottom:76px}
+  header{display:flex;justify-content:space-between;align-items:center;
+    padding:14px 16px;border-bottom:1px solid var(--line)}
+  h1{font:400 20px 'Tiro Devanagari Hindi',Georgia,serif;margin:0;letter-spacing:.5px}
+  h2{font:400 22px 'Tiro Devanagari Hindi',Georgia,serif;margin:18px 0 8px}
+  main{padding:0 16px 16px;max-width:640px;margin:auto}
+  .lang button{background:none;border:1px solid var(--line);color:var(--muted);
+    padding:6px 12px;font-size:14px}
+  .lang button.on{background:var(--brass);color:#1b1405;border-color:var(--brass)}
+  .lang button:first-child{border-radius:8px 0 0 8px}
+  .lang button:last-child{border-radius:0 8px 8px 0}
+  label{display:block;margin:12px 0 4px;color:var(--muted);font-size:14px}
+  input,textarea{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--text);font:inherit;font-size:16px}
+  .btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:8px;
+    background:var(--brass);color:#1b1405;font:600 16px inherit;font-family:inherit}
+  .btn:disabled{opacity:.5}
+  .btn.small{width:auto;margin:0;padding:12px 18px}
+  .hero{border-left:4px solid var(--brass);padding:4px 0 4px 14px;margin:18px 0}
+  .hero .big{font:400 30px 'Tiro Devanagari Hindi',Georgia,serif}
+  .hero .sub{color:var(--muted);font-size:14px}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  .trio div{background:var(--panel);border-radius:6px;padding:10px;font-size:13px;color:var(--muted)}
+  .trio b{display:block;color:var(--text);font-size:16px;font-weight:600}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:420px}
+  th{color:var(--muted);font-weight:400;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td{padding:8px 6px;border-bottom:1px solid var(--line)}
+  tr.now td{background:var(--brass-dark);color:var(--brass)}
+  .dasha{border-bottom:1px solid var(--line);padding:10px 0}
+  .dasha summary{cursor:pointer;display:flex;justify-content:space-between}
+  .dasha.now summary{color:var(--brass)}
+  .chat{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+  .msg{padding:10px 14px;border-radius:12px;max-width:88%;white-space:pre-wrap}
+  .me{align-self:flex-end;background:var(--brass-dark);color:var(--text)}
+  .ai{align-self:flex-start;background:var(--panel)}
+  .row{display:flex;gap:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chips button{background:var(--panel);color:var(--text);border:1px solid var(--line);
+    border-radius:20px;padding:8px 14px;font:inherit;font-size:14px}
+  .report{background:var(--panel);border-radius:8px;padding:14px;margin-top:12px;white-space:pre-wrap}
+  .err{color:#ff9d8a;margin-top:10px}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0b1424;
+    border-top:1px solid var(--line)}
+  nav button{flex:1;padding:14px 4px;background:none;border:0;color:var(--muted);
+    font:inherit;font-size:13px}
+  nav button.on{color:var(--brass);box-shadow:inset 0 2px 0 var(--brass)}
+  .page{display:none}.page.on{display:block}
+  .note{color:var(--muted);font-size:13px;margin-top:16px}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>KP ASTROLOGY AI</h1>
+  <div class="lang"><button id="l-en" class="on" onclick="setLang('en')">EN</button><button id="l-hi" onclick="setLang('hi')">हिं</button></div>
+</header>
+<main>
+
+<!-- PAGE 1: birth details + chart -->
+<section class="page on" id="p-kundli">
+  <h2 data-t="birth">Birth details</h2>
+  <label data-t="name">Name</label><input id="name" autocomplete="name">
+  <label data-t="date">Date of birth</label><input id="date" type="date">
+  <label data-t="time">Time of birth</label><input id="time" type="time">
+  <label data-t="place">Place of birth</label><input id="place" placeholder="Jaipur, Rajasthan">
+  <button class="btn" id="go" onclick="makeKundli()" data-t="make">Create my Kundli</button>
+  <div class="err" id="err"></div>
+  <div id="chart"></div>
+</section>
+
+<!-- PAGE 2: dasha -->
+<section class="page" id="p-dasha"><h2 data-t="dasha">Mahadasha and Antardasha</h2><div id="dashaBox"></div></section>
+
+<!-- PAGE 3: AI chat -->
+<section class="page" id="p-chat">
+  <h2 data-t="ask">Ask the astrologer</h2>
+  <div class="chips" id="chips"></div>
+  <div class="chat" id="chatBox"></div>
+  <div class="row"><input id="q" data-ph="typeq" placeholder="Type your question"><button class="btn small" onclick="sendChat()" data-t="send">Send</button></div>
+</section>
+
+<!-- PAGE 4: reports -->
+<section class="page" id="p-reports">
+  <h2 data-t="reports">Predictions</h2>
+  <div class="chips">
+    <button onclick="getReport('daily')" data-t="daily">Daily</button>
+    <button onclick="getReport('yearly')" data-t="yearly">Yearly</button>
+    <button onclick="getReport('love')" data-t="love">Love and marriage</button>
+    <button onclick="getReport('career')" data-t="career">Career and money</button>
+  </div>
+  <div class="report" id="reportBox" style="display:none"></div>
+  <p class="note" data-t="disc">Astrology is guidance for entertainment, not a guarantee.</p>
+</section>
+</main>
+
+<nav>
+  <button class="on" onclick="show('kundli',this)" data-t="n1">Kundli</button>
+  <button onclick="show('dasha',this)" data-t="n2">Dasha</button>
+  <button onclick="show('chat',this)" data-t="n3">Ask AI</button>
+  <button onclick="show('reports',this)" data-t="n4">Predictions</button>
+</nav>
+
+<script>
+// ---------- Words in both languages ----------
+const T = {
+  en:{birth:"Birth details",name:"Name",date:"Date of birth",time:"Time of birth",place:"Place of birth",
+    make:"Create my Kundli",dasha:"Mahadasha and Antardasha",ask:"Ask the astrologer",send:"Send",
+    reports:"Predictions",daily:"Daily",yearly:"Yearly",love:"Love and marriage",career:"Career and money",
+    disc:"Astrology is guidance for entertainment, not a guarantee.",
+    n1:"Kundli",n2:"Dasha",n3:"Ask AI",n4:"Predictions",
+    lagna:"Lagna",rashi:"Rashi",nak:"Nakshatra",planet:"Planet",sign:"Sign",house:"House",star:"Star lord",sub:"Sub lord",
+    typeq:"Type your question",wait:"Please wait...",needKundli:"Create your Kundli first.",
+    q1:"When will I get married?",q2:"How is my career?",q3:"Will money improve?",
+    fill:"Please fill date, time and place."},
+  hi:{birth:"जन्म विवरण",name:"नाम",date:"जन्म तिथि",time:"जन्म समय",place:"जन्म स्थान",
+    make:"मेरी कुंडली बनाएं",dasha:"महादशा और अंतर्दशा",ask:"ज्योतिषी से पूछें",send:"भेजें",
+    reports:"भविष्यफल",daily:"दैनिक",yearly:"वार्षिक",love:"प्रेम और विवाह",career:"करियर और धन",
+    disc:"ज्योतिष केवल मार्गदर्शन है, गारंटी नहीं।",
+    n1:"कुंडली",n2:"दशा",n3:"AI से पूछें",n4:"भविष्यफल",
+    lagna:"लग्न",rashi:"राशि",nak:"नक्षत्र",planet:"ग्रह",sign:"राशि",house:"भाव",star:"नक्षत्र स्वामी",sub:"उप स्वामी",
+    typeq:"अपना प्रश्न लिखें",wait:"कृपया प्रतीक्षा करें...",needKundli:"पहले कुंडली बनाएं।",
+    q1:"मेरी शादी कब होगी?",q2:"मेरा करियर कैसा रहेगा?",q3:"क्या धन की स्थिति सुधरेगी?",
+    fill:"कृपया तारीख, समय और स्थान भरें।"}
+};
+let lang = localStorage.getItem("lang") || "en";
+let kundli = JSON.parse(localStorage.getItem("kundli") || "null");
+let history = [];
+
+function t(k){ return T[lang][k]; }
+function setLang(l){
+  lang = l; localStorage.setItem("lang", l);
+  document.documentElement.lang = l;
+  document.getElementById("l-en").classList.toggle("on", l==="en");
+  document.getElementById("l-hi").classList.toggle("on", l==="hi");
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll("[data-ph]").forEach(e => e.placeholder = t(e.dataset.ph));
+  document.getElementById("chips").innerHTML =
+    ["q1","q2","q3"].map(k => `<button onclick="quick('${k}')">${t(k)}</button>`).join("");
+  if (kundli) { drawChart(); drawDasha(); }
+}
+function show(page, btn){
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("on"));
+  document.getElementById("p-"+page).classList.add("on");
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on"); window.scrollTo(0,0);
+}
+const L = (en, hi) => lang==="hi" ? hi : en;   // pick the right language
+
+// ---------- Kundli ----------
+async function makeKundli(){
+  const date = document.getElementById("date").value;
+  const time = document.getElementById("time").value;
+  const place = document.getElementById("place").value.trim();
+  const err = document.getElementById("err"); err.textContent = "";
+  if(!date || !time || !place){ err.textContent = t("fill"); return; }
+  const btn = document.getElementById("go"); btn.disabled = true; btn.textContent = t("wait");
+  try{
+    const r = await fetch("/api/kundli",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({date,time,place})});
+    const data = await r.json();
+    if(data.error) throw new Error(data.error);
+    kundli = data; localStorage.setItem("kundli", JSON.stringify(data));
+    drawChart(); drawDasha();
+  }catch(e){ err.textContent = e.message; }
+  btn.disabled = false; btn.textContent = t("make");
+}
+function drawChart(){
+  const k = kundli, name = document.getElementById("name").value;
+  const rows = k.planets.map(p => `<tr><td>${L(p.name,p.name_hi)}</td><td>${L(p.sign,p.sign_hi)} ${p.degree}°</td>
+    <td>${p.house}</td><td>${L(p.star_lord, p.star_lord)}</td><td>${p.sub_lord}</td></tr>`).join("");
+  document.getElementById("chart").innerHTML = `
+    <div class="hero"><div class="big">${L(k.lagna.sign,k.lagna.sign_hi)} ${t("lagna")}</div>
+      <div class="sub">${name ? name+" · " : ""}${k.place}</div></div>
+    <div class="trio">
+      <div>${t("lagna")}<b>${L(k.lagna.sign,k.lagna.sign_hi)}</b></div>
+      <div>${t("rashi")}<b>${L(k.rashi.en,k.rashi.hi)}</b></div>
+      <div>${t("nak")}<b>${L(k.nakshatra.en,k.nakshatra.hi)} (${k.nakshatra.pada})</b></div>
+    </div>
+    <div class="scroll"><table><tr><th>${t("planet")}</th><th>${t("sign")}</th><th>${t("house")}</th>
+    <th>${t("star")}</th><th>${t("sub")}</th></tr>${rows}</table></div>`;
+}
+function drawDasha(){
+  document.getElementById("dashaBox").innerHTML = kundli.dasha.map(d => `
+    <details class="dasha ${d.current?"now":""}" ${d.current?"open":""}>
+      <summary><span>${L(d.lord,d.lord_hi)}</span><span>${d.start} → ${d.end}</span></summary>
+      <div class="scroll"><table>${d.antardasha.map(a =>
+        `<tr class="${a.current?"now":""}"><td>${L(a.lord,a.lord_hi)}</td><td>${a.start}</td><td>${a.end}</td></tr>`).join("")}
+      </table></div></details>`).join("");
+}
+
+// ---------- AI chat ----------
+function addMsg(who, text){
+  const d = document.createElement("div"); d.className = "msg " + who; d.textContent = text;
+  document.getElementById("chatBox").appendChild(d); d.scrollIntoView({block:"end"}); return d;
+}
+function quick(k){ document.getElementById("q").value = t(k); sendChat(); }
+async function sendChat(){
+  const box = document.getElementById("q"), text = box.value.trim();
+  if(!text) return;
+  if(!kundli){ addMsg("ai", t("needKundli")); return; }
+  box.value = ""; addMsg("me", text); history.push({role:"user",content:text});
+  const wait = addMsg("ai", t("wait"));
+  try{
+    const r = await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({kundli, lang, messages:history})});
+    const data = await r.json(); wait.textContent = data.reply;
+    history.push({role:"assistant",content:data.reply});
+  }catch(e){ wait.textContent = e.message; }
+}
+
+// ---------- Predictions ----------
+async function getReport(type){
+  const box = document.getElementById("reportBox"); box.style.display = "block";
+  if(!kundli){ box.textContent = t("needKundli"); return; }
+  box.textContent = t("wait");
+  try{
+    const r = await fetch("/api/report",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({kundli, lang, type})});
+    box.textContent = (await r.json()).reply;
+  }catch(e){ box.textContent = e.message; }
+}
+
+setLang(lang);
+</script>
+</body>
+  </html>
